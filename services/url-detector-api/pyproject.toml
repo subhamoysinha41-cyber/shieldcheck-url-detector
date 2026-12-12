@@ -1,11 +1,13 @@
 [project]
 name = "url-detector-api"
 version = "0.1.0"
-description = "Python Azure Functions API for URL risk analysis"
+description = "Python API for Azure Functions and Render URL risk analysis deployments"
 requires-python = ">=3.10,<3.13"
 dependencies = [
   "azure-functions>=1.21,<2",
+  "fastapi>=0.115,<1",
   "pydantic>=2.7,<3",
+  "uvicorn>=0.34,<1",
 ]
 
 [tool.pytest.ini_options]

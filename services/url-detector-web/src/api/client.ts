@@ -139,8 +139,16 @@ const sampleAnalyses: Record<string, AnalysisResult> = {
   },
 };
 
+function getApiBaseUrl(): string {
+  const configured = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "");
+  if (!configured || configured.startsWith("/")) return configured ?? "";
+
+  const baseUrl = /^https?:\/\//i.test(configured) ? configured : `https://${configured}`;
+  return baseUrl.endsWith("/api") ? baseUrl : `${baseUrl}/api`;
+}
+
 export async function analyzeUrl(url: string): Promise<AnalysisResult> {
-  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "");
+  const apiBaseUrl = getApiBaseUrl();
   if (apiBaseUrl) {
     try {
       const response = await fetch(`${apiBaseUrl}/analyze`, {
@@ -291,7 +299,7 @@ function analyzeUrlLocally(rawUrl: string): AnalysisResult {
 }
 
 export async function getHealth(): Promise<HealthResult> {
-  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "");
+  const apiBaseUrl = getApiBaseUrl();
   if (!apiBaseUrl || !navigator.onLine) return getOnDeviceHealth();
 
   try {

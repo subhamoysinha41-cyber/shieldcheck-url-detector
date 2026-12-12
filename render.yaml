@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: shieldcheck-api
+    runtime: python
+    plan: free
+    rootDir: services/url-detector-api
+    buildCommand: pip install -r requirements-dev.txt && python -m pytest
+    startCommand: uvicorn render_app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: CORS_ORIGINS
+        value: "*"
+
+  - type: web
+    name: shieldcheck-web
+    runtime: static
+    rootDir: services/url-detector-web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: shieldcheck-api
+          property: host

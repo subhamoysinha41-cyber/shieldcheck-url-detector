@@ -30,6 +30,19 @@ describe("analyzeUrl offline behavior", () => {
     expect(result.features.content_based.suspicious_terms).toContain("verify");
   });
 
+  it("uses a Render service hostname as the HTTPS API base", async () => {
+    vi.stubEnv("VITE_API_BASE_URL", "shieldcheck-api.onrender.com");
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await analyzeUrl("https://example.com");
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://shieldcheck-api.onrender.com/api/analyze",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
   it("reports invalid local input instead of returning a safe-looking fallback", async () => {
     vi.stubEnv("VITE_API_BASE_URL", "");
 

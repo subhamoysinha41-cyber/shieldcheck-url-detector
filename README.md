@@ -10,6 +10,12 @@ The `Deploy ShieldCheck to GitHub Pages` workflow builds and tests the frontend 
 
 In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions** if it is not already enabled. The workflow publishes only `services/url-detector-web/dist`.
 
+## Render deployment
+
+The root `render.yaml` defines a Render Blueprint for both services: a Python API and a static frontend. In Render, choose **New → Blueprint**, connect this repository, and deploy the blueprint. The frontend build receives the API hostname automatically, and the API health check is configured at `/api/health`.
+
+The API allows cross-origin requests because it is a public, unauthenticated demo. Add authentication or rate limiting before using it for production traffic. Optional reputation checks require `REPUTATION_PROVIDER_URL` and, if needed, `REPUTATION_PROVIDER_API_KEY`; without them URL analysis and the experimental model still run. The API can also continue to run on Azure Functions.
+
 ## Local frontend
 
 From `services/url-detector-web`:
@@ -21,6 +27,6 @@ npm run build
 npm run dev
 ```
 
-Without an API connection, the frontend shows demo samples and uses on-device URL checks when requested. The Azure Functions API and Python model are not hosted by GitHub Pages; configure `VITE_API_BASE_URL` only when deploying the API separately.
+Without an API connection, the frontend shows demo samples and uses on-device URL checks when requested. GitHub Pages hosts only the frontend; use the Render Blueprint above to deploy both services together.
 
 Offline checks are heuristic, not reputation lookups or ML predictions, and do not guarantee that a URL is safe.
